@@ -11,8 +11,21 @@ async function showNotice(title, body) {
    if (!("Notification" in window) || Notification.permission !== "granted") {
       throw new Error("Enable notification permission first.");
    }
-   const registration = await navigator.serviceWorker.ready;
-   await registration.showNotification(title, { body, icon: "/icons/icon-192.png", tag: "signal-" + Date.now() });
+   if (!window.isSecureContext || !("serviceWorker" in navigator)) {
+      throw new Error("Open the app over HTTPS in a supported browser.");
+   }
+   let timeout;
+   try {
+      const registration = await Promise.race([
+         navigator.serviceWorker.ready,
+         new Promise((_, reject) => {
+            timeout = setTimeout(() => reject(new Error("The app worker did not start. Reload the app and try again.")), 10000);
+         }),
+      ]);
+      await registration.showNotification(title, { body, tag: "signal-" + Date.now() });
+   } finally {
+      clearTimeout(timeout);
+   }
 }
 
 export default function Workspace() {
@@ -25,6 +38,7 @@ export default function Workspace() {
    const [title, setTitle] = useState("A quick update");
    const [body, setBody] = useState("");
    const [status, setStatus] = useState("");
+   const [sending, setSending] = useState(false);
 
    useEffect(() => {
       const initialize = setTimeout(() => {
@@ -49,6 +63,29 @@ export default function Workspace() {
       };
    }, []);
 
+   useEffect(() => {
+      const refresh = () => {
+         if ("Notification" in window) setPermission(Notification.permission);
+      };
+      let permissionStatus;
+      let disposed = false;
+      if (navigator.permissions?.query) {
+         navigator.permissions.query({ name: "notifications" }).then(result => {
+            if (disposed) return;
+            permissionStatus = result;
+            result.addEventListener("change", refresh);
+            refresh();
+         }).catch(() => {});
+      }
+      window.addEventListener("focus", refresh);
+      document.addEventListener("visibilitychange", refresh);
+      return () => {
+         disposed = true;
+         permissionStatus?.removeEventListener("change", refresh);
+         window.removeEventListener("focus", refresh);
+         document.removeEventListener("visibilitychange", refresh);
+      };
+   }, []);
    useEffect(() => {
       if (permission !== "granted") return;
       const tick = () => {
@@ -84,10 +121,16 @@ export default function Workspace() {
 
    async function send(event) {
       event.preventDefault();
+      setSending(true);
+      setStatus("Requesting notification…");
       try {
+         if ("Notification" in window) setPermission(Notification.permission);
          await showNotice(title.trim(), body.trim());
-         setStatus("Notification displayed on this device.");
-      } catch (error) { setStatus(error.message || "Could not display notification."); }
+         setStatus("Notification requested. Check the notification center.");
+      } catch (error) {
+         if ("Notification" in window) setPermission(Notification.permission);
+         setStatus("Could not show notification: " + (error.message || "Unknown error") + ". Check notification settings for this installed app and browser.");
+      } finally { setSending(false); }
    }
 
    return <main className="shell">
@@ -96,22 +139,22 @@ export default function Workspace() {
       {!installed && <section className="install"><div className="installIcon"><Mark /></div><div className="installText"><h2>Install Signal</h2><p>Add Signal to your home screen for quick access.</p></div><button className="light" onClick={install}>Install app <span aria-hidden="true">↗</span></button></section>}
       {help && !installed && <div className="help" role="status">{ios ? "On iPhone or iPad, open the browser’s Share menu, then choose Add to Home Screen." : "Open your browser menu and choose Install app or Add to Home screen, if available."}<button onClick={() => setHelp(false)}>Dismiss</button></div>}
       <div className="grid">
-         <section className="card"><div className="cardhead"><span className="number">01</span><span className="pill">{permission === "granted" ? "Enabled" : "Device settings"}</span></div>
+         <section className="card"><div className="cardhead"><span className="number">01</span><span className="pill">{permission === "granted" ? "Browser permission granted" : "Device settings"}</span></div>
             <h2>Notifications</h2><p>Allow notifications on this device to receive reminders while the workspace is open.</p>
-            <button disabled={!supported || permission === "granted" || permission === "denied"} onClick={enable}>{permission === "granted" ? "Notifications enabled" : permission === "denied" ? "Permission blocked in browser" : "Enable notifications"}</button>
+            <button disabled={!supported || permission === "granted" || permission === "denied"} onClick={enable}>{permission === "granted" ? "Browser permission granted" : permission === "denied" ? "Permission blocked in browser" : "Enable notifications"}</button>
             {!supported && <small>Requires a supported browser and a secure connection.</small>}
             <div className="divider"/><h3>Send a test</h3><p>Display a notification on this device.</p>
             <form onSubmit={send}><label>Title<input value={title} maxLength={100} required onChange={e => setTitle(e.target.value)} /></label>
                <label>Message<textarea value={body} maxLength={500} required placeholder="Write a message…" onChange={e => setBody(e.target.value)} /></label>
-               <button disabled={permission !== "granted" || !title.trim() || !body.trim()}>Show notification</button></form>
-         </section>
+               <button disabled={sending || permission !== "granted" || !title.trim() || !body.trim()}>{sending ? "Showing…" : "Show notification"}</button></form>
+            <div className="status" role="status" aria-live="polite">{status}</div>
+               </section>
          <section className="card"><div className="cardhead"><span className="number">02</span><span className="pill">Daily</span></div>
             <h2>Scheduled reminders</h2><p>Daily times are defined in <code>src/app/reminders.js</code> and use the device’s local time.</p>
             <div className="reminders">{dailyReminders.map(item => <div className="reminder" key={item.id}><span className="time">{item.time}</span><div><strong>{item.title}</strong><p>{item.body}</p></div></div>)}</div>
             <small>Keep the workspace open for these reminders to run. Browsers may delay background tabs.</small>
          </section>
       </div>
-      <div className="status" role="status" aria-live="polite">{status}</div>
       <footer>Signal · Notification workspace</footer>
    </main>;
 }
