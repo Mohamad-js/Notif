@@ -1,36 +1,23 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Signal
 
-## Getting Started
+An installable Next.js notification workspace.
 
-First, run the development server:
+## Run locally
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Run `npm install`, then `npm run dev`. Open http://localhost:3000.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+For phone testing, deploy over HTTPS and open the deployed URL on the phone. A plain HTTP LAN address generally does not provide the secure context required for service workers and notifications.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Installation
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The install banner offers the browser install prompt when available. On iPhone and iPad, use Share → Add to Home Screen. Installation and notification availability depend on the browser and operating system.
 
-## Learn More
+## Notifications
 
-To learn more about Next.js, take a look at the following resources:
+Enable notifications using the button in the workspace. The form displays a notification on the current device. Edit `src/app/reminders.js` to change daily reminders. Times use the device's local time. The workspace must remain open for its timer to run, and browsers may suspend background tabs.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+This version does not send notifications to other users or deliver scheduled messages when the app is closed. Those capabilities require a server-side push delivery service, persistent subscriptions and a scheduler.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Checks
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Run `npm run lint` and `npm run build`.

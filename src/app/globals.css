@@ -1,26 +1,45 @@
 @import "tailwindcss";
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
+:root{color-scheme:light;--ink:#182c25;--muted:#596960;--line:#dce1d8;--green:#234b3b}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5ef;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+button,input,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:10px;background:var(--green);color:white;padding:12px 17px;font-weight:600;font-size:14px}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #80a893;outline-offset:3px}
+.shell{max-width:1050px;margin:auto;padding:28px 28px 36px}
+.top,.brand,.cardhead,.install,.reminder{display:flex;align-items:center}
+.top{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:22px}
+.brand{gap:10px;font-size:24px;letter-spacing:-1px}
+.mark,.installIcon{display:grid;place-items:center;background:#19382c;color:#e7f4cf;border-radius:13px;width:40px;height:40px}
+.mark svg,.installIcon svg{width:27px;height:27px}
+.toplabel,.eyebrow,.number,.pill,footer{font-size:12px;letter-spacing:.07em}
+.toplabel,footer{color:var(--muted)}
+.intro{padding:44px 0 25px}
+.eyebrow{font-weight:700;color:#466657;display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;background:#71955a;border-radius:50%}
+h1{font-size:clamp(36px,6vw,60px);letter-spacing:-.065em;line-height:1.08;margin:12px 0}
+p{color:var(--muted);line-height:1.55;margin:0}
+h2{font-size:24px;letter-spacing:-.04em;margin:0 0 8px}
+h3{font-size:18px;margin:0 0 5px}
+.install{gap:16px;background:#19382c;color:#f4fae8;padding:22px;border-radius:18px;margin-bottom:22px}
+.installIcon{width:48px;height:48px;background:#345442;flex-shrink:0}
+.installText{flex:1}.install h2{font-size:21px;margin:0 0 3px}.install p{color:#d0dfd1;font-size:14px}
+.light{background:#e2f0c7;color:#19382c;white-space:nowrap}
+.help{background:#e7eddd;padding:14px;border-radius:12px;margin-bottom:20px;font-size:14px}.help button{margin-left:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px}
+.cardhead{justify-content:space-between;margin-bottom:22px}
+.number{color:#65776b;font-weight:700}.pill{background:#edf2e8;color:#405c46;padding:6px 10px;border-radius:20px;letter-spacing:0}
+.card>button{margin-top:17px}
+.divider{border-top:1px solid var(--line);margin:24px 0}
+form{display:grid;gap:12px;margin-top:14px}
+label{display:grid;gap:6px;font-size:13px;font-weight:600}
+input,textarea{width:100%;border:1px solid #cfd8cd;border-radius:9px;padding:11px;background:#fafbf8;color:var(--ink)}
+textarea{min-height:80px;resize:vertical}
+.reminders{margin:18px 0}.reminder{gap:14px;border-top:1px solid var(--line);padding:16px 0;align-items:flex-start}
+.time{background:#edf2e8;padding:7px 9px;border-radius:8px;font-size:13px;font-weight:700}
+.reminder p,small{font-size:13px;color:var(--muted)}small{display:block;margin-top:10px;line-height:1.5}
+code{font-size:.88em;overflow-wrap:anywhere}
+.status{margin-top:16px;font-size:14px;color:var(--green)}
+footer{margin-top:20px;border-top:1px solid var(--line);padding-top:16px;letter-spacing:0}
+@media(max-width:680px){.shell{padding:18px 16px 28px}.toplabel{font-size:11px}.intro{padding:32px 0 20px}.grid{grid-template-columns:1fr}.install{flex-wrap:wrap;padding:16px}.install .light{width:100%}.card{padding:20px}}
