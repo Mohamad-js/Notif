@@ -22,7 +22,15 @@ async function showNotice(title, body) {
             timeout = setTimeout(() => reject(new Error("The app worker did not start. Reload the app and try again.")), 10000);
          }),
       ]);
-      await registration.showNotification(title, { body, tag: "signal-" + Date.now() });
+      const tag = "signal-" + Date.now();
+      await registration.showNotification(title, { body, tag });
+      if (typeof registration.getNotifications !== "function") return "unavailable";
+      try {
+         const notifications = await registration.getNotifications({ tag });
+         return notifications.length > 0 ? "registered" : "missing";
+      } catch {
+         return "unavailable";
+      }
    } finally {
       clearTimeout(timeout);
    }
@@ -39,9 +47,11 @@ export default function Workspace() {
    const [body, setBody] = useState("");
    const [status, setStatus] = useState("");
    const [sending, setSending] = useState(false);
+   const [origin, setOrigin] = useState("");
 
    useEffect(() => {
       const initialize = setTimeout(() => {
+         setOrigin(window.location.origin);
          const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
          setInstalled(standalone);
          setIos(/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
@@ -125,8 +135,12 @@ export default function Workspace() {
       setStatus("Requesting notification…");
       try {
          if ("Notification" in window) setPermission(Notification.permission);
-         await showNotice(title.trim(), body.trim());
-         setStatus("Notification requested. Check the notification center.");
+         const result = await showNotice(title.trim(), body.trim());
+         setStatus(result === "registered"
+            ? "The browser lists this notification. Android display is not confirmed."
+            : result === "missing"
+               ? "The browser did not list the notification after requesting it."
+               : "Notification requested. Browser registration could not be checked.");
       } catch (error) {
          if ("Notification" in window) setPermission(Notification.permission);
          setStatus("Could not show notification: " + (error.message || "Unknown error") + ". Check notification settings for this installed app and browser.");
@@ -148,6 +162,7 @@ export default function Workspace() {
                <label>Message<textarea value={body} maxLength={500} required placeholder="Write a message…" onChange={e => setBody(e.target.value)} /></label>
                <button disabled={sending || permission !== "granted" || !title.trim() || !body.trim()}>{sending ? "Showing…" : "Show notification"}</button></form>
             <div className="status" role="status" aria-live="polite">{status}</div>
+            <small>Current app address · {origin || "Loading…"}</small>
                </section>
          <section className="card"><div className="cardhead"><span className="number">02</span><span className="pill">Daily</span></div>
             <h2>Scheduled reminders</h2><p>Daily times are defined in <code>src/app/reminders.js</code> and use the device’s local time.</p>
